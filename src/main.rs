@@ -2,6 +2,7 @@ use macroquad::prelude::*;
 
 const RADIUS: f32 = 10.0;
 const EPS: f32 = 1.0;
+const ACCURACY: i16 = 1000;
 
 pub fn draw_dot(dot: &Vec2) {
     draw_circle(dot.x, dot.y, RADIUS, RED);
@@ -11,7 +12,7 @@ pub fn combination_table(n: usize) -> Vec<f32> {
     let mut result = Vec::with_capacity(n + 1);
     result.push(1.0);
     for i in 1..=n {
-        let next = result.last().unwrap() * ((n as f32 - i as f32 + 1.0) / (i as f32));
+        let next = result.last().unwrap() * (((n - i) as f32 + 1.0) / (i as f32));
         result.push(next);
     }
     result
@@ -54,8 +55,8 @@ async fn main() {
 
         dots.iter().for_each(|dot| draw_dot(&dot));
         if !dots.is_empty() {
-            for t in 0..500i16 {
-                let t = f32::from(t) * 0.002;
+            for t in 0..ACCURACY {
+                let t = f32::from(t) * 1.0 / (ACCURACY as f32);
                 let combs = combination_table(dots.len() - 1);
                 let dot = naive_bezier(t, &dots, &combs);
                 draw_circle(dot.x, dot.y, 3.0, BLACK);
