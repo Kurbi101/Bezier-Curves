@@ -1,0 +1,59 @@
+use bio::stats::combinatorics::combinations;
+use macroquad::prelude::*;
+
+const RADIUS: f32 = 10.0;
+
+pub fn draw_dot(dot: &Vec2) {
+    draw_circle(dot.x, dot.y, RADIUS, RED);
+}
+
+pub fn naive_bezier(t: f32, points: &Vec<Vec2>) -> Vec2 {
+    if points.is_empty() {
+        return Vec2::ZERO;
+    }
+    let n = (points.len() - 1) as u64;
+    points.iter().enumerate().fold(Vec2::ZERO, |acc, (i, p)| {
+        acc + combinations(n, i as u64) as f32
+            * (1.0 - t).powi((n - i as u64) as i32)
+            * t.powi(i as i32)
+            * *p
+    })
+}
+
+#[macroquad::main("Bezier Curves")]
+async fn main() {
+    let mut dots: Vec<Vec2> = Vec::new();
+    let mut dragging: Option<usize> = None;
+    loop {
+        clear_background(WHITE);
+        if is_mouse_button_down(MouseButton::Left) {
+            let pos = Vec2::from(mouse_position());
+
+            if let Some(i) = dragging {
+                dots[i].x = pos.x;
+                dots[i].y = pos.y;
+            } else {
+                match dots.iter().position(|dot| dot.distance(pos) <= RADIUS) {
+                    Some(i) => dragging = Some(i),
+                    None => dots.push(pos),
+                }
+            }
+        } else {
+            dragging = None;
+        }
+
+        dots.iter().for_each(|dot| draw_dot(&dot));
+        if !dots.is_empty() {
+            for t in 0..1000i16 {
+                let t = f32::from(t) * 0.001;
+                let dot = naive_bezier(t, &dots);
+                draw_circle(dot.x, dot.y, 3.0, BLACK);
+            }
+            for i in 0..(dots.len() - 1) {
+                draw_line(dots[i].x, dots[i].y, dots[i + 1].x, dots[i + 1].y, 3.0, RED);
+            }
+        }
+
+        next_frame().await
+    }
+}
