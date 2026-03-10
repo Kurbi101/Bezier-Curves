@@ -55,9 +55,9 @@ async fn main() {
 
         dots.iter().for_each(|dot| draw_dot(&dot));
         if !dots.is_empty() {
+            let combs = combination_table(dots.len() - 1);
             for t in 0..ACCURACY {
                 let t = f32::from(t) * 1.0 / (ACCURACY as f32);
-                let combs = combination_table(dots.len() - 1);
                 let dot = naive_bezier(t, &dots, &combs);
                 draw_circle(dot.x, dot.y, 3.0, BLACK);
             }
