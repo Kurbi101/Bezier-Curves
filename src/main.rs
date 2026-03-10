@@ -31,7 +31,6 @@ pub fn naive_bezier(t: f32, points: &Vec<Vec2>, combs: &Vec<f32>) -> Vec2 {
 async fn main() {
     let mut dots: Vec<Vec2> = Vec::new();
     let mut dragging: Option<usize> = None;
-    let mut num_dots = 0;
     loop {
         clear_background(WHITE);
         if is_mouse_button_down(MouseButton::Left) {
@@ -55,14 +54,14 @@ async fn main() {
 
         dots.iter().for_each(|dot| draw_dot(&dot));
         if !dots.is_empty() {
-            for t in 0..1000i16 {
-                let t = f32::from(t) * 0.001;
+            for t in 0..500i16 {
+                let t = f32::from(t) * 0.002;
                 let combs = combination_table(dots.len() - 1);
                 let dot = naive_bezier(t, &dots, &combs);
                 draw_circle(dot.x, dot.y, 3.0, BLACK);
             }
             for i in 0..(dots.len() - 1) {
-                    draw_line(dots[i].x, dots[i].y, dots[i + 1].x, dots[i + 1].y, 3.0, RED);
+                draw_line(dots[i].x, dots[i].y, dots[i + 1].x, dots[i + 1].y, 3.0, RED);
             }
         }
 
